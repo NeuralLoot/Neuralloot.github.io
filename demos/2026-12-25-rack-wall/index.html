@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rack Wall: 220k GB300s — NeuralLoot</title>
+<meta name="description" content="Keep 8 GB300 data halls pushing 124 kW/rack (91% of 136 kW MaxP): evict straggler GPUs, reroute flappy links with Starlink networking, and shave 136 kW power spikes.">
+<link rel="canonical" href="https://neuralloot.github.io/demos/2026-12-25-rack-wall/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rack Wall: 220k GB300s — NeuralLoot">
+<meta property="og:description" content="Playable 3D AI cluster lab: keep 8 GB300 data halls pushing 124 kW/rack (91% of 136 kW MaxP) across a 20-day 3.6T training sprint.">
+<meta property="og:url" content="https://neuralloot.github.io/demos/2026-12-25-rack-wall/">
+<meta property="og:image" content="https://neuralloot.github.io/demos/2026-12-25-rack-wall/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rack Wall: 220k GB300s — NeuralLoot">
+<meta name="twitter:description" content="Evict straggler GPUs, reroute flappy links, and hold 124 kW/rack (91% of 136 kW MaxP) across 8 GB300 halls.">
+<meta name="twitter:image" content="https://neuralloot.github.io/demos/2026-12-25-rack-wall/og.png">
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.js","three/addons/":"./kit/vendor/three/addons/"}}</script>
+<script src="/assets/audio/nl-audio.js"></script>
+<script>NLAudio.init({ pack: "industrial", musicVolume: 0.30, sfxVolume: 0.85 });</script>
+<style>
+:root{
+  --bg:#090d14;--panel:#101724;--line:#223047;--ink:#ecf3ff;--mut:#8fa3c0;
+  --cyan:#38e8ff;--amber:#ffb020;--mag:#e85dff;--red:#ff4757;--green:#2ee88a;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 14px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.02em;color:var(--ink);font-size:15px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.top-right{display:flex;align-items:center;gap:8px}
+.lvl-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.lvl-btn{min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#121b2b;color:var(--mut);font:600 12px/1 var(--mono);cursor:pointer;transition:all .15s}
+.lvl-btn.active{background:#182b44;color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(56,232,255,.2)}
+.lvl-btn:hover{border-color:#44618a;color:var(--ink)}
+.intro{margin:10px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.intro h1{margin:0;font-size:clamp(20px,3.2vw,28px);letter-spacing:-.02em}
+.intro p{margin:0;color:var(--mut);font-size:14px;max-width:680px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;min-height:420px;max-height:660px;background:#070b12;border:1px solid var(--line);border-radius:14px;overflow:hidden;user-select:none;touch-action:manipulation}
+@media (max-width:640px){
+  .stage{aspect-ratio:auto;height:520px;min-height:480px}
+  .intro p{font-size:13px}
+}
+.stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+.hud-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:rgba(10,16,28,.86);backdrop-filter:blur(6px);border:1px solid rgba(64,95,140,.55);border-radius:10px;padding:6px 10px;font:700 12px/1.2 var(--mono);color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.pill .k{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.pill .v{font-size:15px}
+.pill.ok .v{color:var(--green)}
+.pill.warn .v{color:var(--amber)}
+.pill.bad .v{color:var(--red)}
+.prog-wrap{position:absolute;top:0;left:0;right:0;height:5px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none;z-index:6}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .12s linear}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.h-tag{position:absolute;transform:translate(-50%,-100%);background:rgba(9,14,24,.88);border:1px solid rgba(80,120,170,.6);border-radius:7px;padding:3px 7px;font:700 11px/1.15 var(--mono);color:var(--ink);white-space:nowrap;text-align:center;transition:border-color .15s,transform .15s}
+.h-tag .kw{display:block;font-size:10px;color:var(--cyan)}
+.h-tag.straggler{border-color:var(--amber);background:rgba(48,30,6,.94);color:#ffd27d;animation:pulseTag .55s infinite alternate}
+.h-tag.flappy{border-color:var(--mag);background:rgba(44,10,54,.94);color:#f7a6ff;animation:pulseTag .45s infinite alternate}
+.h-tag.spike{border-color:var(--red);background:rgba(60,10,16,.95);color:#ff9ba4;animation:pulseTag .35s infinite alternate}
+.h-tag.tripped{border-color:#666;background:rgba(20,20,26,.92);color:#999}
+@keyframes pulseTag{from{transform:translate(-50%,-100%) scale(1)}to{transform:translate(-50%,-105%) scale(1.07)}}
+.hud-bot{position:absolute;bottom:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:6;pointer-events:none}
+.toast{flex:1;background:rgba(9,14,24,.90);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.3;color:var(--ink);min-height:38px;display:flex;align-items:center;gap:8px;pointer-events:auto}
+.toast.good{border-color:var(--green);color:#baffda}
+.toast.bad{border-color:var(--red);color:#ffb3ba}
+.nvfp4-btn{pointer-events:auto;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--cyan);background:rgba(16,38,56,.92);color:var(--cyan);font:700 12px/1 var(--mono);cursor:pointer;white-space:nowrap;transition:all .15s}
+.nvfp4-btn.on{background:var(--cyan);color:#06131c;box-shadow:0 0 18px rgba(56,232,255,.5)}
+.nvfp4-btn:disabled{opacity:.4;cursor:not-allowed}
+.overlay{position:absolute;inset:0;background:rgba(6,10,18,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.hidden{display:none}
+.card{width:100%;max-width:440px;background:var(--panel);border:1px solid #2e4568;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:left}
+.card h2{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.legend-grid{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 14px;font-size:12.5px}
+.leg-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.swatch{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.stat{background:#0b111c;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.stat .k{font:600 10px/1 var(--mono);color:var(--mut);text-transform:uppercase}
+.stat .v{font:800 16px/1.3 var(--mono);color:var(--cyan);margin-top:3px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--cyan);background:var(--cyan);color:#04121b;font:800 14px/1 var(--font);cursor:pointer}
+.btn.sec{background:#152236;color:var(--ink);border-color:#355078}
+.btn:hover{filter:brightness(1.08)}
+.share-box{font:600 12px/1.35 var(--mono);background:#080d16;border:1px dashed #345075;border-radius:8px;padding:8px 10px;color:#cde4ff;margin:8px 0;white-space:pre-line}
+.explain{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ex-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ex-card h3{margin:0 0 5px;font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+.ex-card p{margin:0;font-size:13px;line-height:1.45;color:var(--mut)}
+footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="dot"></span>NeuralLoot</a>
+    <div class="top-right">
+      <div class="lvl-tabs" role="tablist" aria-label="Training runs">
+        <button class="lvl-btn active" data-lvl="0">L1 pepe++</button>
+        <button class="lvl-btn" data-lvl="1">L2 xGift</button>
+        <button class="lvl-btn" data-lvl="2">L3 xMas 3.6T</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1>Rack Wall: 220k GB300s</h1>
+    <p>Tap any faulting data hall before it stalls the cluster. Hold <strong>124 kW/rack (91% of 136 kW MaxP)</strong> across all 8 halls to finish a 3.6T run in 20 days instead of 6+ months.</p>
+  </section>
+
+  <main class="stage" id="stage">
+    <canvas id="c" aria-label="3D 8-hall GB300 supercomputer cluster"></canvas>
+    <div class="labels" id="labels"></div>
+
+    <div class="hud-top">
+      <div class="pill-row">
+        <div class="pill ok" id="p-kw"><span class="k">Median Rack</span><span class="v" id="v-kw">124 kW · 91%</span></div>
+        <div class="pill" id="p-target"><span class="k">Target</span><span class="v" id="v-target">91 kW</span></div>
+        <div class="pill" id="p-day"><span class="k">Run Clock</span><span class="v" id="v-day">Day 0.0 / 20</span></div>
+      </div>
+      <div class="pill-row">
+        <div class="pill" id="p-score"><span class="k">Score</span><span class="v" id="v-score">0</span></div>
+        <div class="pill" id="p-trips"><span class="k">Breakers</span><span class="v" id="v-trips">3 / 3</span></div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+
+    <div class="hud-bot">
+      <div class="toast" id="toast">Tap any glowing fault hall (Amber = Straggler, Magenta = Flappy Link, Red = 136 kW Spike). Don't touch healthy Cyan halls.</div>
+      <button class="nvfp4-btn" id="nvfp4-btn" title="Quantize NVLink traffic from BF16 to NVFP4 for 5s">BF16 → NVFP4</button>
+    </div>
+
+    <div class="overlay" id="start-ov">
+      <div class="card">
+        <h2 id="ov-title">L1: pepe++ · 91 kW Target</h2>
+        <p id="ov-desc">One slow GPU or flappy link stalls all 220,000 GB300s at the sync barrier. Tap faulting halls immediately to keep rack power near Nvidia's 136 kW MaxP ceiling.</p>
+        <div class="legend-grid">
+          <div class="leg-item"><span class="swatch" style="background:var(--amber)"></span><span><strong>Amber · Straggler GPU:</strong> tap to evict &amp; swap before sync stalls</span></div>
+          <div class="leg-item"><span class="swatch" style="background:var(--mag)"></span><span><strong>Magenta · Flappy Link:</strong> tap for Starlink-style multipath reroute</span></div>
+          <div class="leg-item"><span class="swatch" style="background:var(--red)"></span><span><strong>Red · 136 kW Spike:</strong> tap to shave surge before the breaker trips</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="start-btn">Start 20-Day Sprint</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="end-ov">
+      <div class="card">
+        <h2 id="end-title">Run Complete</h2>
+        <p id="end-desc"></p>
+        <div class="stats-grid">
+          <div class="stat"><div class="k">Avg Rack kW</div><div class="v" id="st-kw">—</div></div>
+          <div class="stat"><div class="k">% of 136 kW</div><div class="v" id="st-pct">—</div></div>
+          <div class="stat"><div class="k">Est. Time</div><div class="v" id="st-days">—</div></div>
+        </div>
+        <div class="share-box" id="share-box"></div>
+        <div class="btn-row">
+          <button class="btn" id="next-btn">Next Run →</button>
+          <button class="btn sec" id="retry-btn">Replay</button>
+          <button class="btn sec" id="copy-btn">Copy Card</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="explain" aria-label="How the real cluster works">
+    <div class="ex-card">
+      <h3>Why Rack Power Matters</h3>
+      <p>On Dec 25, 2026, SpaceX/xAI telemetry across 8 data halls showed median GB300 rack power climbing from 91 kW (67%, <em>pepe++</em>) to 117 kW (86%, <em>xGift</em>) to 124 kW (91% of 136 kW MaxP) on <em>xMas</em> (3.6T looped, ~130T tokens, ~2.5e26 FLOPs).</p>
+    </div>
+    <div class="ex-card">
+      <h3>C/C++ + Starlink Networking</h3>
+      <p>Replacing the legacy JAX stack (capped near ~45k GPUs, &gt;6 months) with a C/C++ stack and Starlink-engineered networking for flappy links compressed the 220k-GPU run to ~20 days. Moving from BF16 to NVFP4 targets the remaining NVLink/Ethernet bottleneck.</p>
+    </div>
+    <div class="ex-card">
+      <h3>Honest Caveats</h3>
+      <p>All numbers come from Elon Musk's Dec 25, 2026 X telemetry posts; no formal systems paper or public model benchmarks are out yet. High rack power proves hardware utilization, not final model accuracy. Simulation timing is accelerated for 20-second play.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sources: <a href="https://x.com/elonmusk/status/2136508265571721228" target="_blank" rel="noopener">20-day C/C++ 220k GB300 post</a> · <a href="https://x.com/elonmusk/status/2136553813024854368" target="_blank" rel="noopener">BF16/NVFP4 &amp; Starlink post</a> · <a href="https://x.com/elonmusk/status/2136565993875100110" target="_blank" rel="noopener">MaxP power post</a></span>
+    <span><a href="https://github.com/NeuralLoot/Neuralloot.github.io/tree/main/demos/2026-12-25-rack-wall" target="_blank" rel="noopener">View source</a></span>
+  </footer>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
