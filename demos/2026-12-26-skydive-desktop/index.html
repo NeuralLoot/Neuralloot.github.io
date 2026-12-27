@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skydive: Live Stream vs. Screenshots — NeuralLoot</title>
+<meta name="description" content="Play the AI agent on a 3D desktop: feel why OpenAI's Skydive live video stream beats the old screenshot-click-screenshot loop (11 min to ~2 min in OpenAI's OSWorld 2.1 benchmark).">
+<link rel="canonical" href="https://neuralloot.github.io/demos/2026-12-26-skydive-desktop/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skydive: Live Stream vs. Screenshots — NeuralLoot">
+<meta property="og:description" content="Be the desktop agent: tap targets through stale screenshots (Old Way) vs. a live video stream with voice captions (Skydive Way).">
+<meta property="og:url" content="https://neuralloot.github.io/demos/2026-12-26-skydive-desktop/">
+<meta property="og:image" content="https://neuralloot.github.io/demos/2026-12-26-skydive-desktop/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skydive: Live Stream vs. Screenshots — NeuralLoot">
+<meta name="twitter:description" content="Play the desktop agent: stale screenshot loop vs. live video stream. Compare your run against OpenAI's 11 min to ~2 min OSWorld 2.1 claim.">
+<meta name="twitter:image" content="https://neuralloot.github.io/demos/2026-12-26-skydive-desktop/og.png">
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.js","three/addons/":"./kit/vendor/three/addons/"}}</script>
+<script src="/assets/audio/nl-audio.js"></script>
+<script>NLAudio.init({ pack: "cyber", musicVolume: 0.30, sfxVolume: 0.85 });</script>
+<style>
+:root{
+  --bg:#eef4fb;--panel:#ffffff;--line:#cddbec;--ink:#0f1d30;--mut:#4a617d;
+  --blue:#0b6cff;--teal:#00a878;--amber:#d97706;--red:#e11d48;--purple:#7c3aed;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 14px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.01em;color:var(--ink);font-size:15px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px rgba(11,108,255,.55)}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lvl-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.lvl-btn{min-height:40px;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font:700 12px/1 var(--mono);cursor:pointer;transition:all .15s}
+.lvl-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 14px rgba(11,108,255,.25)}
+.lvl-btn:hover:not(.active){border-color:#93b4dc;color:var(--ink)}
+.intro{margin:10px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.intro h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;color:var(--ink)}
+.intro p{margin:0;color:var(--mut);font-size:14px;max-width:680px;line-height:1.4}
+.stage{position:relative;width:100%;aspect-ratio:16/9;min-height:430px;max-height:660px;background:#cfe0f5;border:1px solid #b8cce4;border-radius:16px;overflow:hidden;user-select:none;touch-action:manipulation;box-shadow:0 12px 36px rgba(15,29,48,.10)}
+@media (max-width:640px){
+  .btn-tag{font-size:9.5px;padding:3px 5px}
+  .win-tag{font-size:9px;padding:2px 6px}
+  .mode-badge{font-size:10.5px;padding:5px 8px}
+  .pill{padding:4px 7px}
+  .pill .v{font-size:12px}
+
+  .stage{aspect-ratio:auto;height:500px;min-height:470px}
+  .intro p{font-size:13px}
+  .lvl-btn{min-height:36px;padding:6px 9px;font-size:11px}
+}
+.stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+.prog-wrap{position:absolute;top:0;left:0;right:0;height:6px;background:rgba(15,29,48,.12);overflow:hidden;pointer-events:none;z-index:7}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .12s linear}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:6;flex-wrap:wrap}
+.mode-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;font:800 12px/1.15 var(--mono);letter-spacing:.03em;box-shadow:0 4px 14px rgba(15,29,48,.16);backdrop-filter:blur(6px)}
+.mode-badge.stale{background:rgba(255,247,237,.95);color:#9a3412;border:1.5px solid #f59e0b}
+.mode-badge.live{background:rgba(236,253,245,.95);color:#065f46;border:1.5px solid #10b981}
+.mode-badge.fast{background:rgba(239,246,255,.95);color:#1d4ed8;border:1.5px solid #3b82f6}
+.mode-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.mode-badge.stale .mode-dot{background:#f59e0b}
+.mode-badge.live .mode-dot{background:#10b981;box-shadow:0 0 8px #10b981;animation:blinkDot 1s infinite}
+.mode-badge.fast .mode-dot{background:#2563eb;box-shadow:0 0 8px #3b82f6;animation:blinkDot .6s infinite}
+@keyframes blinkDot{0%,100%{opacity:1}50%{opacity:.35}}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid rgba(15,29,48,.16);border-radius:10px;padding:5px 10px;font:700 12px/1.15 var(--mono);color:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 12px rgba(15,29,48,.08)}
+.pill .k{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.pill .v{font-size:14px}
+.pill.ok .v{color:var(--teal)}
+.pill.warn .v{color:var(--amber)}
+.pill.bad .v{color:var(--red)}
+.hud-left{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:100%}.stale-bar-wrap{width:230px;max-width:100%;background:rgba(255,255,255,.94);border:1px solid #f59e0b;border-radius:9px;padding:5px 9px;pointer-events:none;box-shadow:0 4px 12px rgba(15,29,48,.10);display:none}
+.stale-bar-wrap.show{display:block}
+.stale-bar-top{display:flex;justify-content:space-between;font:700 10.5px/1.2 var(--mono);color:#9a3412;margin-bottom:4px}
+.stale-track{height:6px;background:#fde68a;border-radius:4px;overflow:hidden}
+.stale-fill{height:100%;width:0%;background:#d97706;transition:width .08s linear}
+.shutter-flash{position:absolute;inset:0;background:rgba(255,255,255,.68);pointer-events:none;opacity:0;z-index:8;transition:opacity .16s ease-out}
+.shutter-flash.on{opacity:1}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.btn-tag{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;border-radius:8px;font:800 11px/1.15 var(--mono);white-space:nowrap;border:1.5px solid rgba(15,29,48,.18);background:rgba(255,255,255,.92);color:#1e344e;box-shadow:0 3px 10px rgba(15,29,48,.12);transition:transform .12s,background .12s,border-color .12s}
+.btn-tag.active{background:#0b6cff;color:#ffffff;border-color:#93c5fd;box-shadow:0 0 0 4px rgba(11,108,255,.26),0 6px 18px rgba(11,108,255,.40);transform:translate(-50%,-50%) scale(1.10);z-index:2}
+.btn-tag.active.stale-ghost{background:#f59e0b;color:#fff;border-color:#fde68a;box-shadow:0 0 0 4px rgba(245,158,11,.28),0 6px 16px rgba(217,119,6,.36)}
+.btn-tag.real-reveal{background:#10b981;color:#fff;border-color:#a7f3d0;box-shadow:0 0 0 4px rgba(16,185,129,.28)}
+.win-tag{position:absolute;transform:translate(-50%,-50%);padding:2px 8px;border-radius:6px;font:800 10px/1.1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(15,29,48,.18)}
+.hud-bot{position:absolute;bottom:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:6;pointer-events:none}
+.voice-bar{display:none;align-items:center;gap:8px;background:rgba(15,29,48,.90);color:#e0f2fe;border:1px solid rgba(56,189,248,.5);border-radius:10px;padding:7px 12px;font:600 12.5px/1.25 var(--font);box-shadow:0 6px 18px rgba(15,29,48,.22)}
+.voice-bar.show{display:flex}
+.voice-wave{display:inline-flex;align-items:center;gap:2.5px;height:14px;flex-shrink:0}
+.voice-wave span{width:3px;background:#38bdf8;border-radius:2px;animation:wave .7s infinite ease-in-out alternate}
+.voice-wave span:nth-child(2){animation-delay:.15s;height:13px}
+.voice-wave span:nth-child(3){animation-delay:.3s;height:9px}
+.voice-wave span:nth-child(4){animation-delay:.45s;height:14px}
+@keyframes wave{from{height:4px}to{height:14px}}
+.toast{background:rgba(255,255,255,.95);border:1.5px solid #cbd9ea;border-radius:11px;padding:9px 13px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--ink);min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(15,29,48,.12);pointer-events:auto}
+.toast.good{border-color:#10b981;background:#ecfdf5;color:#065f46}
+.toast.bad{border-color:#e11d48;background:#fff1f2;color:#9f1239}
+.overlay{position:absolute;inset:0;background:rgba(226,237,250,.84);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:12}
+.overlay.hidden{display:none}
+.card{width:100%;max-width:480px;background:#ffffff;border:1.5px solid #bdd1e8;border-radius:16px;padding:18px 20px;box-shadow:0 20px 55px rgba(15,29,48,.22);text-align:left;color:var(--ink)}
+.card h2{margin:0 0 6px;font-size:20px;letter-spacing:-.02em;color:var(--ink)}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.stat{background:#f3f7fc;border:1px solid #d5e2f2;border-radius:10px;padding:8px 6px;text-align:center}
+.stat .k{font:700 9.5px/1.1 var(--mono);color:var(--mut);text-transform:uppercase}
+.stat .v{font:800 16px/1.3 var(--mono);color:var(--blue);margin-top:3px}
+.stat.good .v{color:var(--teal)}
+.stat.warn .v{color:var(--amber)}
+.bench-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:11px;padding:10px 12px;margin:10px 0;font-size:12.5px;line-height:1.4;color:#1e3a5f}
+.bench-box strong{color:#0f1d30}
+.bench-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #bfdbfe;font-family:var(--mono);font-size:12px}
+.bench-row:last-child{border-bottom:0}
+.illus{font-size:11px;color:#5a708c;margin-top:6px;display:block}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:800 14px/1 var(--font);cursor:pointer;transition:transform .1s}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:#eef4fb;color:var(--ink);border-color:#bdd1e8}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:740px){.explain{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 4px 16px rgba(15,29,48,.04)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.box p{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.box p:last-child{margin-bottom:0}
+footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="dot"></span>NeuralLoot</a><span class="tag" style="font:700 11px/1 var(--mono);color:var(--mut);padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel)">3D Lab</span>
+    <div class="top-right">
+      <div class="lvl-tabs" role="tablist" aria-label="Game levels">
+        <button class="lvl-btn active" data-lvl="0">L1 Old Way</button>
+        <button class="lvl-btn" data-lvl="1">L2 Skydive</button>
+        <button class="lvl-btn" data-lvl="2">L3 Fastest</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1>Skydive: Live Stream vs. Screenshots</h1>
+    <p>Tap the glowing target button before it moves. Feel why watching a live desktop stream beats clicking stale screenshots.</p>
+  </section>
+
+  <main class="stage" id="stage" aria-label="3D Desktop Agent Simulator">
+    <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+    <div class="shutter-flash" id="shutterFlash"></div>
+    <canvas id="c"></canvas>
+    <div class="labels" id="labels"></div>
+
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="mode-badge stale" id="modeBadge">
+          <span class="mode-dot"></span>
+          <span id="modeText">L1 OLD WAY · SCREENSHOT LOOP</span>
+        </div>
+        <div class="stale-bar-wrap show" id="staleBarWrap">
+          <div class="stale-bar-top">
+            <span id="staleLabel">SCREENSHOT FROZEN</span>
+            <span id="staleSec">0.0s old</span>
+          </div>
+          <div class="stale-track"><div class="stale-fill" id="staleFill"></div></div>
+        </div>
+      </div>
+      <div class="pill-row">
+        <div class="pill" id="pillTasks"><span class="k">Tasks</span><span class="v" id="valTasks">0 / 5</span></div>
+        <div class="pill" id="pillTime"><span class="k">Time</span><span class="v" id="valTime">0.0s</span></div>
+        <div class="pill ok" id="pillAcc"><span class="k">Hits / Miss</span><span class="v" id="valAcc">0 / 0</span></div>
+      </div>
+    </div>
+
+    <div class="hud-bot">
+      <div class="voice-bar" id="voiceBar">
+        <div class="voice-wave"><span></span><span></span><span></span><span></span></div>
+        <span id="voiceText">🎙 "Format that email, merge 2048, and file the receipt..."</span>
+      </div>
+      <div class="toast" id="toast">
+        <span id="toastText">Tap the glowing button! In L1, your view freezes between screenshots while apps keep shifting.</span>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="overlay">
+      <div class="card" id="overlayCard"></div>
+    </div>
+  </main>
+
+  <section class="explain">
+    <div class="box">
+      <h3>Why Screenshots Stall Agents</h3>
+      <p>Earlier computer-use agents ran a turn-based loop: capture a screenshot, send it to the cloud, decide on a click, execute, then take another screenshot. When pop-ups shift or buttons move between frames, clicks land on stale coordinates.</p>
+      <p>OpenAI's <strong>Skydive</strong> (powered by GPT-6.1 Terra) replaces that loop with a continuous live video feed of the desktop plus continuous audio tokens from your mic, perceiving and acting concurrently.</p>
+    </div>
+    <div class="box">
+      <h3>OpenAI's Claims &amp; Reality Check</h3>
+      <p><strong>OpenAI's reported numbers:</strong> 17x faster action response time (Default) and up to 26x (Fastest) vs. its prior GPT-6.1 Terra computer-use loop; average OSWorld 2.1 task time dropped from <strong>11 min to ~2 min</strong> (over 5x faster). Free to try on ChatGPT Plus &amp; Business Standard (Windows + macOS) through Jan 2, up to 1 hr/week.</p>
+      <p><strong>Caveats:</strong> OSWorld 2.1 numbers are OpenAI's own benchmarks, not independent tests. Extensive use is costly ($100–$500/mo Pro tiers), early testers still report elementary mistakes, and streaming your whole screen to the cloud raises privacy questions.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sources: <a href="https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/" target="_blank" rel="noopener">The Decoder (Dec 19–20, 2026)</a> · <a href="https://www.techspot.com/news/114962-openai-skydive-chatgpt-operate-computer-but-time-20x.html" target="_blank" rel="noopener">TechSpot (Dec 14, 2026)</a> · <a href="https://venturebeat.com/orchestration/openai-unveils-skydive-a-persistent-audio-visual-agent-that-controls-your-entire-computer-by-voice-in-near-realtime" target="_blank" rel="noopener">VentureBeat (Dec 14, 2026)</a> · Game timings are illustrative.</span>
+    <a href="https://github.com/NeuralLoot/Neuralloot.github.io/tree/main/demos/2026-12-26-skydive-desktop" target="_blank" rel="noopener">View source</a>
+  </footer>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

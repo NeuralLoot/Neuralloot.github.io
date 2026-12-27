@@ -1,5 +1,19 @@
 [
   {
+    "slug": "2026-12-26-skydive-desktop",
+    "title": "Skydive: Live Stream vs. Screenshots",
+    "mechanism": "Be the desktop AI agent: tap shifting app buttons through stale 2.8s screenshots (Old Way) vs. a continuous live video + voice stream (Skydive Way), and compare your run against OpenAI's OSWorld 2.1 benchmark claim (11 min to ~2 min).",
+    "date": "2026-12-26",
+    "path": "demos/2026-12-26-skydive-desktop/",
+    "thumb": "demos/2026-12-26-skydive-desktop/thumb.jpg",
+    "tags": [
+      "agents",
+      "computer-use",
+      "multimodal",
+      "voice"
+    ]
+  },
+  {
     "slug": "2026-12-25-rack-wall",
     "title": "Rack Wall: 220k GB300s",
     "mechanism": "Keep 8 GB300 data halls pushing 124 kW/rack (91% of 136 kW MaxP): evict amber straggler GPUs, tap magenta flappy links for Starlink-style multipath reroutes, and shave red 136 kW power spikes before breakers trip.",
