@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Green Wolf: AI Radar Hunt | NeuralLoot</title>
+<meta name="description" content="Command L3Harris Green Wolf radar-hunting drones with Shield's Hivemind autonomy: compare 2.6s manual lag vs. under-1-second mid-flight replanning and 4-drone jammed relay simulation.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Green Wolf: AI Radar Hunt — NeuralLoot">
+<meta property="og:description" content="Playable 3D lab: drop search boxes over sunlit seas and feel the difference between manual drone lag and Shield Hivemind's under-1-second route replanning.">
+<meta property="og:image" content="https://neuralloot.github.io/demos/2026-12-27-green-wolf-radar-hunt/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@neuralloot">
+<meta name="twitter:title" content="Green Wolf: AI Radar Hunt — NeuralLoot">
+<meta name="twitter:image" content="https://neuralloot.github.io/demos/2026-12-27-green-wolf-radar-hunt/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #e8f4fc;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --cyan: #0284c7;
+    --cyan-soft: #e0f2fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+    --rose: #dc2626;
+    --rose-soft: #fee2e2;
+    --font: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    user-select: none;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Top HUD bar */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .home-link {
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .levels {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .lvl-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .lvl-btn:hover { border-color: var(--cyan); color: var(--ink); }
+  .lvl-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+  }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .pill.replan-fast { background: var(--emerald-soft); border-color: #6ee7b7; color: #065f46; }
+  .pill.replan-slow { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+  .mute-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mute-btn:hover { border-color: var(--cyan); }
+
+  /* 3D Canvas Stage */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background: #cbe9fa;
+    cursor: crosshair;
+  }
+  #c {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .stage-badge {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    pointer-events: none;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 680px) { .stage-badge { font-size: 10px; padding: 5px 9px; white-space: normal; line-height: 1.25; } .stage-callout { top: 56px; font-size: 11px; } }
+  .stage-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    flex-shrink: 0;
+  }
+  .stage-badge.manual .dot { background: var(--amber); }
+  .stage-badge.hivemind .dot { background: var(--emerald); }
+  .stage-badge.sim .dot { background: #7c3aed; }
+
+  .stage-callout {
+    position: absolute;
+    top: 46px;
+    left: 12px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.84);
+    color: #f8fafc;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: min(360px, calc(100% - 24px));
+  }
+  .stage-callout.show { opacity: 1; transform: translateY(0); }
+  .stage-callout.good { background: rgba(5, 150, 105, 0.94); }
+  .stage-callout.bad { background: rgba(220, 38, 38, 0.94); }
+
+  /* Overlay (Level Clear / Final End Card) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(6px);
+    z-index: 15;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+  }
+  .card-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .card p {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .metric {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .metric .val {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .metric .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .source-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #0c4a6e;
+    margin-bottom: 14px;
+  }
+  .source-box strong { color: #0369a1; }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    flex: 1 1 auto;
+    border: none;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar */
+  .bottombar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+  }
+  .rule-wrap {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .rule {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feedback {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feedback.good { color: var(--emerald); }
+  .feedback.bad { color: var(--rose); }
+  .bottom-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .act-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .act-btn.primary {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  @media (max-width: 680px) {
+    .topbar { padding: 6px 10px; gap: 6px; }
+    .title { font-size: 14px; }
+    .home-link { display: none; }
+    .lvl-btn { font-size: 11px; padding: 4px 8px; }
+    .pill { font-size: 11px; padding: 3px 7px; }
+    .mute-btn { font-size: 11px; padding: 4px 8px; }
+    .bottombar { padding: 7px 10px; gap: 8px; }
+    .rule { font-size: 12px; white-space: normal; line-height: 1.25; }
+    .feedback { font-size: 11px; white-space: normal; line-height: 1.25; }
+    .metrics { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .metric .val { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-row">
+      <a class="home-link" href="/">NeuralLoot</a>
+      <div class="title">Green Wolf: AI Radar Hunt</div>
+    </div>
+    <div class="levels" role="tablist" aria-label="Mission levels">
+      <button class="lvl-btn active" data-lvl="0">L1 Manual (2.6s Lag)</button>
+      <button class="lvl-btn" data-lvl="1">L2 Hivemind (&lt;1s)</button>
+      <button class="lvl-btn" data-lvl="2">L3 4-Drone Sim</button>
+    </div>
+    <div class="stats">
+      <span class="pill" id="statLocks">Locks 0/3</span>
+      <span class="pill replan-slow" id="statReplan">Replan 2.6s</span>
+      <span class="pill" id="statScore">0 pts</span>
+      <span class="pill" id="statTime">24s</span>
+      <button class="mute-btn" id="muteBtn" type="button">🔊 Sound</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="c"></canvas>
+    <div class="stage-badge manual" id="stageBadge">
+      <span class="dot"></span>
+      <span id="badgeText">L1 MANUAL OPERATOR · 2.6s UPLINK LAG</span>
+    </div>
+    <div class="stage-callout" id="stageCallout"></div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+      <div class="card">
+        <div class="card-kicker" id="cardKicker">MISSION COMPLETE</div>
+        <h2 id="cardTitle">Radar Hunt Complete</h2>
+        <p id="cardBody"></p>
+        <div class="metrics" id="cardMetrics"></div>
+        <div class="source-box" id="cardSource"></div>
+        <div class="card-actions" id="cardActions"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="rule-wrap">
+      <div class="rule" id="ruleText">Tap the sea inside the pulsing orange RF rings to drop a search box: Green Wolf locks the radar.</div>
+      <div class="feedback" id="feedbackText">Manual uplink takes 2.6s to replan. Watch the target boat move before the drone arrives.</div>
+    </div>
+    <div class="bottom-actions">
+      <button class="act-btn" id="resetBtn" type="button">Restart</button>
+      <button class="act-btn primary" id="nextBtn" type="button">Next Level</button>
+    </div>
+  </footer>
+</div>
+
+<script src="/assets/audio/nl-audio.js" data-pack="industrial" data-music="music_tense_pulse"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.js","three/addons/":"./kit/vendor/three/addons/"}}</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
