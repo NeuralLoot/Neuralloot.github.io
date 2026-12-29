@@ -1,5 +1,19 @@
 [
   {
+    "slug": "2026-12-28-apollo-lost-flash",
+    "title": "Lost Flash: Apollo AI Archive",
+    "mechanism": "Compare three photos of Earth and tap the flash that fades.",
+    "date": "2026-12-28",
+    "path": "demos/2026-12-28-apollo-lost-flash/",
+    "thumb": "demos/2026-12-28-apollo-lost-flash/thumb.jpg",
+    "tags": [
+      "space",
+      "Apollo 8",
+      "AI",
+      "archives"
+    ]
+  },
+  {
     "slug": "2026-12-27-green-wolf-radar-hunt",
     "title": "Green Wolf: AI Radar Hunt",
     "mechanism": "Drop search boxes over sunlit seas to hunt an RF emitter boat: feel 2.6s ground-operator lag (L1), Shield Hivemind's under-1-second mid-flight replanning on 2 L3Harris Green Wolves (L2), and the 4-drone, 2-wave jammed hardware-in-the-loop simulation with an overhead relay (L3).",
