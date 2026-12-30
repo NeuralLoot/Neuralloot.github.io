@@ -1,5 +1,20 @@
 [
   {
+    "slug": "2026-12-29-squeeze-the-ai",
+    "title": "Squeeze the AI: Memory Press",
+    "mechanism": "Hold to squeeze an AI model and let go when it turns green to fit it on the graphics card.",
+    "date": "2026-12-29",
+    "path": "demos/2026-12-29-squeeze-the-ai/",
+    "thumb": "demos/2026-12-29-squeeze-the-ai/thumb.jpg",
+    "tags": [
+      "AI",
+      "GPU",
+      "local AI",
+      "quantization",
+      "hardware"
+    ]
+  },
+  {
     "slug": "2026-12-28-apollo-lost-flash",
     "title": "Lost Flash: Apollo AI Archive",
     "mechanism": "Compare three photos of Earth and tap the flash that fades.",
