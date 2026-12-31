@@ -1,5 +1,19 @@
 [
   {
+    "slug": "2026-12-30-look-again-home-robot",
+    "title": "Look Again: Home Robot",
+    "mechanism": "Tap the clear path to help an AI home robot carry laundry, dishes, and toys, and look again when the house changes.",
+    "date": "2026-12-30",
+    "path": "demos/2026-12-30-look-again-home-robot/",
+    "thumb": "demos/2026-12-30-look-again-home-robot/thumb.jpg",
+    "tags": [
+      "AI",
+      "robotics",
+      "world models",
+      "1X NEO"
+    ]
+  },
+  {
     "slug": "2026-12-29-squeeze-the-ai",
     "title": "Squeeze the AI: Memory Press",
     "mechanism": "Hold to squeeze an AI model and let go when it turns green to fit it on the graphics card.",
