@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vault Gate: Credential Breach — NeuralLoot</title>
+<meta name="description" content="Inspect each badge at the AI cloud vault gate: ALLOW valid staff, REVOKE hijacked credentials before they copy model code. An illustrative 3D game tied to Google's Dec 2026 Gemini 4 breach.">
+<meta property="og:title" content="Vault Gate: Credential Breach — NeuralLoot">
+<meta property="og:description" content="One stolen employee credential can unlock an AI test vault. Inspect the signals and hold the gate.">
+<meta property="og:image" content="https://neuralloot.github.io/demos/2026-12-31-vault-gate-breach/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./kit/vendor/three/three.module.js",
+    "three/addons/": "./kit/vendor/three/addons/"
+  }
+}
+</script>
+<style>
+:root{
+  --bg:#060a12;
+  --panel:#0c1320;
+  --panel2:#111c2e;
+  --border:#1e304d;
+  --text:#e8f1ff;
+  --muted:#8ba3c7;
+  --cyan:#2de2ff;
+  --green:#22c55e;
+  --green-dark:#0d3b22;
+  --red:#ff3b5c;
+  --red-dark:#45101d;
+  --amber:#fbbf24;
+  --violet:#a78bfa;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:"Space Grotesk",system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;
+}
+.shell{
+  display:grid;
+  grid-template-columns:1fr minmax(310px,380px);
+  grid-template-rows:56px 1fr;
+  width:100%;height:100dvh;overflow:hidden;
+}
+.topbar{
+  grid-column:1 / -1;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 14px;
+  background:linear-gradient(90deg,#09101d,#0e182a);
+  border-bottom:1px solid var(--border);
+  z-index:10;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 12px var(--cyan);flex-shrink:0;
+}
+.brand h1{
+  margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.illus-pill{
+  font:700 11px "JetBrains Mono",monospace;
+  text-transform:uppercase;letter-spacing:.06em;
+  color:var(--amber);background:#2a1f09;border:1px solid #6b4e12;
+  padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;
+}
+.top-stats{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.stat-chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--panel2);border:1px solid var(--border);
+  padding:5px 10px;border-radius:10px;
+  font:700 13px "JetBrains Mono",monospace;
+}
+.stat-chip span.lbl{color:var(--muted);font-size:11px;font-weight:500}
+.shields{display:flex;gap:4px;font-size:15px}
+.shield-icon{transition:transform .25s,opacity .25s}
+.shield-icon.lost{opacity:.22;filter:grayscale(1);transform:scale(.85)}
+.icon-btn{
+  min-width:44px;height:40px;padding:0 11px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  font:700 13px "Space Grotesk",sans-serif;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.icon-btn:hover{border-color:var(--cyan);background:#15253d}
+.icon-btn:active{transform:scale(.96)}
+
+/* 3D Stage */
+.stage-wrap{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(circle at 50% 35%,#101d33 0%,#060a12 75%);
+}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.stage-hud-top{
+  position:absolute;top:12px;left:12px;right:12px;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  pointer-events:none;z-index:4;
+}
+.shift-badge{
+  background:rgba(9,16,29,.84);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:12px;
+  padding:7px 12px;
+  font:700 12px "JetBrains Mono",monospace;color:var(--cyan);
+}
+.shift-badge .sub{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}
+.timer-pill{
+  background:rgba(9,16,29,.86);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:12px;
+  padding:7px 12px;min-width:128px;text-align:right;
+  font:800 13px "JetBrains Mono",monospace;
+}
+.timer-bar{
+  width:100%;height:5px;border-radius:999px;background:#1b2a44;
+  margin-top:5px;overflow:hidden;
+}
+.timer-fill{
+  height:100%;width:100%;background:var(--cyan);
+  transition:background .15s;
+}
+.timer-fill.warn{background:var(--amber)}
+.timer-fill.crit{background:var(--red)}
+
+.alarm-flash{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(circle,transparent 40%,rgba(255,59,92,.38) 100%);
+  opacity:0;transition:opacity .12s;
+}
+.alarm-flash.on{opacity:1}
+.good-flash{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(circle,transparent 50%,rgba(34,197,94,.24) 100%);
+  opacity:0;transition:opacity .12s;
+}
+.good-flash.on{opacity:1}
+
+/* Right Inspector Console (Desktop) */
+.console{
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px;
+  background:var(--panel);
+  border-left:1px solid var(--border);
+  overflow-y:auto;z-index:5;
+}
+.rule-banner{
+  background:linear-gradient(135deg,#0f1d33,#13223b);
+  border:1px solid #233c61;border-radius:12px;
+  padding:10px 12px;font-size:13px;line-height:1.35;color:#cfe3ff;
+}
+.rule-banner strong{color:#fff}
+.packet-card{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;
+}
+.packet-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font:700 12px "JetBrains Mono",monospace;color:var(--muted);
+}
+.packet-target{
+  color:var(--cyan);background:#0a2233;border:1px solid #164e63;
+  padding:2px 8px;border-radius:6px;font-size:11px;
+}
+.sig-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.sig-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:#09111f;border:1px solid #1a2b46;border-radius:9px;
+  padding:8px 10px;font-size:13px;
+}
+.sig-k{
+  font:700 11px "JetBrains Mono",monospace;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.sig-v{
+  font:800 13px "JetBrains Mono",monospace;text-align:right;
+}
+.sig-v.ok{color:#4ade80}
+.sig-v.warn{color:var(--amber)}
+.sig-v.bad{color:#ff5c77}
+.sig-v.neutral{color:#e2eeff}
+
+.feedback-box{
+  min-height:54px;border-radius:12px;padding:9px 11px;
+  background:#09111f;border:1px solid var(--border);
+  display:flex;align-items:center;font-size:13.5px;line-height:1.32;
+  color:#cbd5e1;transition:border-color .15s,background .15s;
+}
+.feedback-box.good{background:#092616;border-color:#22c55e;color:#bbf7d0}
+.feedback-box.bad{background:#2d0c16;border-color:#ff3b5c;color:#fecdd3}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.act-btn{
+  min-height:58px;border-radius:13px;border:2px solid transparent;
+  font:800 16px "Space Grotesk",sans-serif;letter-spacing:.02em;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .1s,box-shadow .15s,filter .15s;
+}
+.act-btn small{font:600 11px "JetBrains Mono",monospace;opacity:.85}
+.act-btn:active{transform:scale(.96)}
+.act-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-allow{
+  background:linear-gradient(180deg,#16a34a,#15803d);color:#fff;
+  border-color:#4ade80;box-shadow:0 4px 16px rgba(34,197,94,.28);
+}
+.btn-allow:hover:not(:disabled){filter:brightness(1.1)}
+.btn-revoke{
+  background:linear-gradient(180deg,#e11d48,#be123c);color:#fff;
+  border-color:#fb7185;box-shadow:0 4px 16px rgba(255,59,92,.32);
+}
+.btn-revoke:hover:not(:disabled){filter:brightness(1.1)}
+
+.progress-dots{
+  display:flex;gap:5px;justify-content:center;padding-top:2px;
+}
+.pdot{
+  width:18px;height:6px;border-radius:999px;background:#1d2e4a;
+  transition:background .2s;
+}
+.pdot.cur{background:var(--cyan)}
+.pdot.ok{background:var(--green)}
+.pdot.bad{background:var(--red)}
+
+/* Overlay Cards (End / Shift / Notes) */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:25;
+  background:rgba(4,8,15,.78);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;
+  background:#0d1626;border:1px solid #284066;border-radius:18px;
+  padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+.modal-card h2{margin:0 0 8px;font-size:22px;font-weight:800}
+.modal-card p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#cbd5e1}
+.end-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;
+}
+.end-stat{
+  background:#09111f;border:1px solid var(--border);border-radius:11px;
+  padding:10px 8px;text-align:center;
+}
+.end-stat b{display:block;font:800 20px "JetBrains Mono",monospace;color:var(--cyan)}
+.end-stat span{font-size:11px;color:var(--muted)}
+.share-strip{
+  font-size:18px;letter-spacing:3px;text-align:center;
+  background:#08101c;border:1px solid var(--border);border-radius:10px;
+  padding:8px;margin:10px 0;word-break:break-all;
+}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.primary-btn{
+  flex:1;min-height:46px;border-radius:11px;border:none;
+  background:var(--cyan);color:#04121f;
+  font:800 15px "Space Grotesk",sans-serif;cursor:pointer;
+}
+.secondary-btn{
+  flex:1;min-height:46px;border-radius:11px;
+  background:var(--panel2);color:var(--text);border:1px solid var(--border);
+  font:700 14px "Space Grotesk",sans-serif;cursor:pointer;
+}
+
+/* Capture mode (1080x1080 clean cinematic framing) */
+body.capture .shell{
+  display:block;position:relative;width:1080px;height:1080px;
+}
+body.capture .topbar{display:none}
+body.capture .stage-wrap{width:1080px;height:1080px}
+body.capture .console{
+  position:absolute;left:24px;right:24px;bottom:24px;
+  background:rgba(9,16,29,.88);backdrop-filter:blur(10px);
+  border:1px solid #2a4570;border-radius:18px;padding:14px 18px;
+  display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center;
+  overflow:visible;
+}
+body.capture .rule-banner,body.capture .progress-dots{display:none}
+body.capture .packet-card{padding:10px 12px;gap:6px}
+body.capture .sig-grid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+body.capture .sig-row{flex-direction:column;align-items:flex-start;padding:6px 8px;gap:3px}
+body.capture .sig-v{text-align:left;font-size:12px}
+body.capture .actions{margin-top:0}
+body.capture .act-btn{min-height:54px;font-size:16px}
+body.capture .feedback-box{grid-column:1 / -1;min-height:42px;font-size:15px;font-weight:700;justify-content:center;text-align:center}
+#capCaption{
+  display:none;position:fixed;top:24px;left:50%;transform:translateX(-50%);
+  z-index:35;max-width:980px;text-align:center;
+  background:rgba(6,10,18,.88);border:2px solid var(--cyan);
+  color:#fff;padding:12px 24px;border-radius:16px;
+  font:800 32px "Space Grotesk",sans-serif;letter-spacing:-.01em;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);
+}
+body.capture #capCaption.show{display:block}
+#capEndCard{
+  display:none;position:fixed;inset:0;z-index:40;
+  background:rgba(6,10,18,.88);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:40px;
+}
+body.capture #capEndCard.show{display:flex}
+.cap-end-inner{
+  text-align:center;max-width:860px;
+  background:#0d1626;border:2px solid var(--cyan);border-radius:26px;
+  padding:38px 42px;box-shadow:0 24px 64px rgba(0,0,0,.75);
+}
+.cap-end-inner h2{margin:0 0 12px;font-size:52px;font-weight:800;color:#fff}
+.cap-end-inner p{margin:0 0 16px;font-size:26px;color:#cfe3ff;line-height:1.35}
+.cap-end-inner .cap-url{
+  display:inline-block;margin-top:8px;
+  font:800 26px "JetBrains Mono",monospace;
+  color:#04121f;background:var(--cyan);padding:12px 24px;border-radius:14px;
+}
+
+/* Mobile responsive (<=760px): canvas NEVER covers controls */
+@media(max-width:760px){
+  .shell{
+    display:flex;flex-direction:column;
+    width:100%;height:100dvh;overflow:hidden;
+  }
+  .topbar{
+    height:50px;min-height:50px;padding:0 10px;gap:6px;flex-shrink:0;
+  }
+  .brand h1{font-size:15px}
+  .illus-pill{display:none}
+  .stat-chip{padding:4px 7px;font-size:12px}
+  .stat-chip span.lbl{display:none}
+  .icon-btn{min-width:40px;height:36px;padding:0 8px;font-size:12px}
+  .stage-wrap{
+    flex:1 1 0;min-height:170px;width:100%;
+  }
+  .stage-hud-top{top:8px;left:8px;right:8px}
+  .shift-badge,.timer-pill{padding:5px 8px;font-size:11px;min-width:auto}
+  .console{
+    flex-shrink:0;width:100%;max-height:54dvh;
+    border-left:none;border-top:1px solid var(--border);
+    padding:8px 10px max(10px,env(safe-area-inset-bottom));
+    gap:6px;overflow-y:auto;
+  }
+  .rule-banner{display:none}
+  .packet-card{padding:8px 9px;gap:5px}
+  .sig-grid{grid-template-columns:1fr 1fr 1fr;gap:5px}
+  .sig-row{flex-direction:column;align-items:flex-start;padding:5px 6px;gap:2px}
+  .sig-k{font-size:9.5px}
+  .sig-v{font-size:11px;text-align:left;word-break:break-word}
+  .feedback-box{min-height:38px;padding:6px 8px;font-size:12px}
+  .act-btn{min-height:48px;font-size:15px}
+  .act-btn small{font-size:10px}
+}
+@media(max-width:380px){
+  .brand h1{font-size:13.5px}
+  .sig-v{font-size:10px}
+  .act-btn{min-height:44px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>Vault Gate: Credential Breach</h1>
+      <span class="illus-pill">Illustrative</span>
+    </div>
+    <div class="top-stats">
+      <div class="stat-chip"><span class="lbl">SCORE</span><span id="scoreVal">0</span></div>
+      <div class="stat-chip"><span class="lbl">SHIELDS</span><span class="shields" id="shieldsBox" aria-label="Vault shields"></span></div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound">🔊 Sound</button>
+      <button class="icon-btn" id="notesBtn" type="button" aria-label="About and sources">?</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stage">
+    <canvas id="c"></canvas>
+    <div class="alarm-flash" id="alarmFlash"></div>
+    <div class="good-flash" id="goodFlash"></div>
+    <div class="stage-hud-top">
+      <div class="shift-badge" id="shiftBadge">SHIFT 1 / 3 · DEC 24 SANDBOX<span class="sub" id="shiftSub">Packet 1 of 4 · Tap ALLOW or REVOKE</span></div>
+      <div class="timer-pill">
+        <span id="timerText">8.5s</span>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="console" id="console">
+    <div class="rule-banner">
+      <strong>Hold the AI test vault:</strong> ALLOW valid staff evals, REVOKE hijacked credentials before they copy model code.
+    </div>
+
+    <div class="packet-card" id="packetCard">
+      <div class="packet-head">
+        <span id="packetId">SESSION #101</span>
+        <span class="packet-target" id="packetTarget">TARGET: HYDROGEN</span>
+      </div>
+      <div class="sig-grid">
+        <div class="sig-row"><span class="sig-k">Badge</span><span class="sig-v neutral" id="sigBadge">—</span></div>
+        <div class="sig-row"><span class="sig-k">Origin</span><span class="sig-v neutral" id="sigOrigin">—</span></div>
+        <div class="sig-row"><span class="sig-k">Request</span><span class="sig-v neutral" id="sigAction">—</span></div>
+      </div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      Inspect the 3 signals above. Keys: A = Allow, D = Revoke.
+    </div>
+
+    <div class="actions">
+      <button class="act-btn btn-allow" id="btnAllow" type="button">
+        ALLOW
+        <small>[A] Valid Staff</small>
+      </button>
+      <button class="act-btn btn-revoke" id="btnRevoke" type="button">
+        REVOKE
+        <small>[D] Block Breach</small>
+      </button>
+    </div>
+
+    <div class="progress-dots" id="progressDots"></div>
+  </aside>
+</div>
+
+<!-- Capture overlays -->
+<div id="capCaption"></div>
+<div id="capEndCard">
+  <div class="cap-end-inner">
+    <h2>Hold the AI Vault Gate</h2>
+    <p>One stolen employee credential was enough to copy Gemini 4 test code. Can you spot the hijacked sessions?</p>
+    <div class="cap-url">neuralloot.github.io</div>
+  </div>
+</div>
+
+<!-- End / Result Modal -->
+<div class="modal-backdrop" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="modal-card">
+    <h2 id="endTitle">Shift Complete</h2>
+    <p id="endDesc"></p>
+    <div class="end-grid">
+      <div class="end-stat"><b id="endScore">0</b><span>Score</span></div>
+      <div class="end-stat"><b id="endAcc">0%</b><span>Accuracy</span></div>
+      <div class="end-stat"><b id="endBlocked">0</b><span>Breaches Stopped</span></div>
+    </div>
+    <div class="share-strip" id="shareStrip"></div>
+    <p style="font-size:12px;color:#8ba3c7">
+      <strong>Illustrative simulation:</strong> This game visualizes how a single compromised employee credential in a cloud test sandbox can look like normal traffic until session behavior is inspected. It does not model Google's internal systems.
+    </p>
+    <div class="modal-actions">
+      <button class="secondary-btn" id="copyBtn" type="button">Copy Result</button>
+      <button class="primary-btn" id="replayBtn" type="button">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notes / Sources Modal -->
+<div class="modal-backdrop" id="notesModal" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="modal-card">
+    <h2 id="notesTitle">About Vault Gate (Illustrative)</h2>
+    <p>
+      Built after <strong>Google</strong> disclosed on Dec 29, 2026 that an attacker exploited a vulnerability involving an employee credential on Dec 24–25 to break into a standalone cloud testing environment and copy code from versions of <strong>Gemini 4 Hydrogen</strong> and <strong>Gemini 4 Carbon</strong>.
+    </p>
+    <p>
+      Alphabet reported the intrusion to the SEC under <strong>Form 8-K Item 1.05</strong> (material cybersecurity incidents), though it reported no operational disruption, no customer or training data access, and no tampering. On Dec 30, Anthropic CEO Dario Amodei said his lab avoided compromise in that week's attacks and made security Anthropic's top priority for 2027.
+    </p>
+    <p style="font-size:12px;color:#8ba3c7">
+      <strong>Sources:</strong> Google Security Blog (Dec 29, 2026), CNBC (Dec 30, 2026), AI Frontier Post / Dario Amodei (Dec 30, 2026). Sounds: CC0 NeuralLoot cyber audio kit.
+    </p>
+    <div class="modal-actions">
+      <button class="primary-btn" id="closeNotesBtn" type="button">Back to Gate</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/audio/nl-audio.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,5 +1,19 @@
 [
   {
+    "slug": "2026-12-31-vault-gate-breach",
+    "title": "Vault Gate: Credential Breach",
+    "mechanism": "Inspect each badge at the AI vault gate: ALLOW valid staff evals, REVOKE hijacked credentials before they copy model code.",
+    "date": "2026-12-31",
+    "path": "demos/2026-12-31-vault-gate-breach/",
+    "thumb": "demos/2026-12-31-vault-gate-breach/thumb.jpg",
+    "tags": [
+      "AI",
+      "cybersecurity",
+      "Gemini 4",
+      "cloud security"
+    ]
+  },
+  {
     "slug": "2026-12-30-look-again-home-robot",
     "title": "Look Again: Home Robot",
     "mechanism": "Tap the clear path to help an AI home robot carry laundry, dishes, and toys, and look again when the house changes.",
