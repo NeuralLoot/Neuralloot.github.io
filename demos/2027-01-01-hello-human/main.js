@@ -218,7 +218,7 @@ function station(type){
  const label=sprite(type==="ai"?"AI":type==="human"?"HUMAN":"FAKE",colors[type],"#fff8e8",2.05,.57);
  label.position.set(0,4.35,.05);g.add(label);
  const ring=torus(g,1.52,.07,base,0,.18,0);ring.rotation.x=-Math.PI/2;
- const arrow=add(g,new THREE.ConeGeometry(.34,.65,4),0xffb52e,0,2.95,1.45,.5);arrow.rotation.z=Math.PI;
+ const arrow=add(g,new THREE.ConeGeometry(.27,.5,4),0xffb52e,1.35,4.35,.5,.5);arrow.rotation.z=Math.PI/2;
  g.traverse(o=>o.userData.station=type);
  stations[type]={g,helper,label,arrow,ring,target:new THREE.Vector3()};
  return g;
@@ -512,7 +512,7 @@ function step(dt){
    const hint=phase==="ready"&&level===0&&index===0;
    const wants=isHuman(currentType)?"human":"ai";
    s.arrow.visible=hint&&s===stations[wants];
-   s.arrow.position.y=2.85+(reduced?0:Math.sin(elapsed*5)*.12);
+   s.arrow.position.y=4.35+(reduced?0:Math.sin(elapsed*5)*.12);
  }
  if(caller){
    const a=caller.userData.arms;
