@@ -1,5 +1,19 @@
 [
   {
+    "slug": "2027-01-01-hello-human",
+    "title": "Hello, Human!",
+    "mechanism": "Send each caller to an AI helper or a real person in a toy call center.",
+    "date": "2027-01-01",
+    "path": "demos/2027-01-01-hello-human/",
+    "thumb": "demos/2027-01-01-hello-human/thumb.jpg",
+    "tags": [
+      "AI",
+      "chatbots",
+      "customer service",
+      "law"
+    ]
+  },
+  {
     "slug": "2026-12-31-vault-gate-breach",
     "title": "Vault Gate: Credential Breach",
     "mechanism": "Inspect each badge at the AI vault gate: ALLOW valid staff evals, REVOKE hijacked credentials before they copy model code.",

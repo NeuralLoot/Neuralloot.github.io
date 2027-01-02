@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hello, Human! — NeuralLoot</title>
+<meta name="description" content="Connect each caller to an AI helper or a real person. An illustrative 3D game about California's customer service chatbot law, in effect since January 1, 2027.">
+<link rel="canonical" href="https://neuralloot.github.io/demos/2027-01-01-hello-human/">
+<meta property="og:title" content="Hello, Human! — NeuralLoot">
+<meta property="og:description" content="Stuck talking to a chatbot? Help callers reach a real person.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neuralloot.github.io/demos/2027-01-01-hello-human/">
+<meta property="og:image" content="https://neuralloot.github.io/demos/2027-01-01-hello-human/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://neuralloot.github.io/demos/2027-01-01-hello-human/og.png">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.js","three/addons/":"./kit/vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#f6d9ad;color:#432b38;font-family:ui-rounded,"Trebuchet MS",Arial,sans-serif}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;touch-action:manipulation}
+.app{width:100%;max-width:1800px;height:100vh;height:100dvh;min-height:560px;margin:auto;padding:10px 14px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand a{color:#fff7e6;background:#a9433d;text-decoration:none;font-weight:800;border-radius:999px;padding:0 14px;min-height:44px;display:flex;align-items:center;white-space:nowrap;font-size:14px}
+h1{font-size:30px;line-height:1;margin:0;letter-spacing:-.8px;font-weight:900;white-space:nowrap}
+.tools{display:flex;gap:7px;align-items:center}
+.tool{min-width:44px;min-height:44px;border:2px solid #6c4550;background:#fff4db;color:#432b38;border-radius:14px;padding:5px 12px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #a87762}
+.goal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff5df;border:2px solid #e7bd91;border-radius:16px;padding:7px 12px;min-height:44px}
+.goal strong{font-size:18px;line-height:1.15}
+.stats{display:flex;gap:12px;align-items:center;font-size:14px;font-weight:800;white-space:nowrap}
+.hearts{color:#c43f48;font-size:19px;letter-spacing:1px}
+.stage{position:relative;min-height:0;overflow:hidden;border:3px solid #754957;border-radius:24px;background:#f4c99d;box-shadow:0 5px 0 #bb876a}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#caller{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(100px,25%);align-items:center;gap:12px;background:#fff7e8;border-radius:16px;padding:7px 12px;min-height:66px}
+.caller-icon{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#e88843;color:white}
+.caller-icon svg{width:32px;height:32px}
+#callerTitle{font-size:21px;font-weight:900;line-height:1.1}
+#callerSub{font-size:14px;line-height:1.2;margin-top:3px;color:#614550}
+.clock{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800}
+.track{height:12px;background:#eddfc9;border-radius:20px;overflow:hidden}
+#timeFill{height:100%;width:100%;background:#318d7b;border-radius:20px;transform-origin:left center}
+#dock{display:flex;align-items:stretch;gap:10px}
+#feedback{display:flex;align-items:center;justify-content:center;text-align:center;min-height:30px;font-size:16px;font-weight:800;line-height:1.15;padding:2px 6px}
+#feedback.good{color:#12664e}
+#feedback.bad{color:#a12632}
+.bottom{display:grid;gap:5px}
+#controls{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#controls.three{grid-template-columns:repeat(3,1fr)}
+.send{min-height:76px;border:3px solid #432b38;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #49303b;transition:transform .1s;padding:6px 10px;color:#fff}
+.send:active{transform:translateY(3px);box-shadow:0 2px 0 #49303b}
+.send svg{width:36px;height:36px;flex:none}
+.send.ai{background:#176e69}.send.human{background:#b64c2d}.send.fake{background:#71458c}
+.send.hint{animation:pulse 1s infinite alternate;outline:4px solid #fff4b5;outline-offset:1px}
+.send:disabled{filter:saturate(.75);cursor:default}
+.send:focus-visible,.tool:focus-visible,a:focus-visible{outline:4px solid #245dd8;outline-offset:2px}
+@keyframes pulse{from{outline-color:#fff4b5}to{outline-color:#ffe04d}}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;min-height:22px;color:#5d403e}
+footer a{color:#472f3b;font-weight:700}
+#gameEnd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#3c243c55;padding:10px;z-index:3}
+.endcard{background:#fff6e3;border:3px solid #754957;border-radius:22px;padding:18px 20px;max-width:520px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 #754957}
+.endcard h2{font-size:30px;margin:0 0 6px}
+.endcard p{font-size:15px;line-height:1.35;margin:7px 0}
+#replay{min-height:48px;border:2px solid #432b38;border-radius:14px;background:#176e69;color:white;padding:8px 28px;font-size:19px;font-weight:900;cursor:pointer;margin-top:4px}
+dialog{border:3px solid #754957;border-radius:22px;background:#fff6e3;color:#432b38;max-width:min(620px,calc(100vw - 24px));max-height:85dvh;padding:22px;line-height:1.45}
+dialog::backdrop{background:#2c1a2b99}
+dialog h2{margin-top:0}dialog a{color:#155e75}
+#capTop,#capBottom{display:none}
+@media(max-width:700px){
+.app{padding:5px 7px max(5px,env(safe-area-inset-bottom));gap:5px}
+header{min-height:44px;gap:4px}.brand{gap:6px}
+.brand a{font-size:11px;padding:0 8px}
+h1{font-size:21px;letter-spacing:-.5px}
+.tools{gap:4px}.tool{padding:3px 7px;font-size:13px;border-radius:11px}
+.goal{padding:5px 8px;border-radius:11px;min-height:0;flex-wrap:wrap;gap:2px 6px}
+.goal strong{font-size:15px;width:100%;text-align:center}
+.stats{width:100%;justify-content:space-between;font-size:12px}
+.hearts{font-size:15px}
+.stage{border-width:2px;border-radius:16px;box-shadow:0 3px 0 #bb876a}
+#caller{grid-template-columns:38px minmax(0,1fr) 64px;gap:8px;padding:5px 8px;min-height:49px;border-radius:12px}
+.caller-icon{width:36px;height:36px}.caller-icon svg{width:25px;height:25px}
+#callerTitle{font-size:16px}#callerSub{font-size:12px;margin-top:1px}
+.clock{font-size:11px;gap:3px}.track{height:9px}
+#feedback{font-size:13px;min-height:30px}
+#controls{gap:7px}.send{min-height:62px;border-width:2px;border-radius:14px;flex-direction:column;gap:2px;font-size:16px;padding:4px 2px;box-shadow:0 3px 0 #49303b}
+.send svg{width:25px;height:25px}
+footer{font-size:10px;min-height:18px;line-height:1.1}
+.endcard{padding:12px}.endcard h2{font-size:23px}.endcard p{font-size:13px;margin:5px 0}
+}
+@media(min-width:701px){.app{max-width:1800px}.send{min-height:72px}}
+@media(max-width:350px){h1{font-size:18px}.brand a{padding:0 5px;font-size:10px}#soundBtn .soundword{display:none}.send{font-size:14px}}
+@media(max-height:680px) and (max-width:700px){
+.app{min-height:0;gap:3px}#callerSub{display:none}#caller{min-height:40px;padding:3px 6px}.caller-icon{width:30px;height:30px}.caller-icon svg{width:22px;height:22px}
+.send{min-height:48px;flex-direction:row;gap:4px;font-size:13px}.send svg{width:20px;height:20px}
+#feedback{min-height:27px;font-size:12px}.goal strong{font-size:14px}
+}
+@media(min-width:701px) and (max-height:700px){
+.app{gap:5px;padding:6px}.send{min-height:52px}.send svg{width:26px;height:26px}#caller{min-height:46px;padding:3px 10px}.caller-icon{width:36px;height:36px}.caller-icon svg{width:25px;height:25px}#callerSub{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body.capture{width:1080px;height:1080px;overflow:hidden;background:#382537}
+body.capture .app{width:1080px;height:1080px;min-height:0;padding:0;gap:0;grid-template-rows:178px 1fr 164px 48px;background:#382537}
+body.capture header,body.capture .goal,body.capture #caller,body.capture footer,body.capture #gameEnd{display:none}
+body.capture #capTop{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 40px;text-align:center;color:white;gap:8px}
+body.capture #capTitle{font-size:51px;line-height:1.05;font-weight:900;letter-spacing:-1px;max-width:1000px}
+body.capture #capSub{font-size:25px;color:#ffe5b8;font-weight:700}
+body.capture .stage{border:0;border-radius:0;box-shadow:none}
+body.capture .bottom{display:none}
+body.capture #capBottom{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:0 14px;padding:10px 48px;background:#fff4dc}
+body.capture #capIcon{grid-row:1/3;width:44px;height:44px;color:#a9433d}
+body.capture #capCall{font-size:29px;font-weight:900;line-height:1.1}
+body.capture #capFeedback{font-size:27px;font-weight:700;line-height:1.15;margin-top:8px}
+body.capture #capSource{display:flex;align-items:center;justify-content:center;color:#fff5df;background:#382537;font-size:18px}
+.capture #capSource{display:flex}
+body:not(.capture) #capSource{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="capTop"><div id="capTitle"></div><div id="capSub"></div></div>
+<header>
+ <div class="brand"><a href="/" aria-label="NeuralLoot home">NeuralLoot</a><h1>Hello, Human!</h1></div>
+ <div class="tools"><button class="tool" id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false">🔊 <span class="soundword">Sound</span></button><button class="tool" id="notesBtn" type="button" aria-label="Nerd notes and sources">?</button></div>
+</header>
+<div class="goal"><strong>🏁 Get every caller to the right helper</strong><div class="stats"><span id="level">Level 1/3</span><span>Score <b id="score">0</b></span><span class="hearts" id="hearts" aria-label="Lives">♥ ♥ ♥</span></div></div>
+<main class="stage" id="stage">
+<canvas id="c" class="stage-canvas" aria-label="3D call center. Tap a helper or drag the caller to a helper." tabindex="0"></canvas>
+<section id="gameEnd" hidden><div class="endcard" role="dialog" aria-labelledby="endTitle"><h2 id="endTitle"></h2><p id="endDesc"></p><p id="share" aria-label="Call results"></p><p>🔬 <strong>What the law says:</strong> California's new law asks big firms to try to connect you to a person within 15 minutes, or set a time to call within one business day. <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1609">California AB 1609</a></p><p>Illustrative game. <span id="endTie"></span></p><button id="replay" type="button">Play again</button></div></section>
+</main>
+<section id="caller"><div class="caller-icon" id="callerIcon"></div><div><div id="callerTitle"></div><div id="callerSub"></div></div><div class="clock"><span id="timeText">Ready</span><div class="track"><div id="timeFill"></div></div></div></section>
+<div class="bottom"><div id="feedback" role="status" aria-live="polite"></div><div id="controls"></div></div>
+<div id="capBottom"><div id="capIcon"></div><div id="capCall"></div><div id="capFeedback"></div></div>
+<div id="capSource">Illustrative game · Source: California Legislature, AB 1609</div>
+<footer><span>Illustrative game · <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1609">California AB 1609</a></span><a href="https://github.com/NeuralLoot/Neuralloot.github.io/tree/main/demos/2027-01-01-hello-human">View source</a></footer>
+</div>
+<dialog id="notes">
+<h2>Nerd notes: Hello, Human!</h2>
+<p>California AB 1609 took effect on January 1, 2027. It covers private businesses with more than $500 million in national gross annual revenue serving California customers. A chatbot (a computer that chats) must not be presented as a human. If a customer could reasonably mistake it for a human, the business must clearly disclose that it is AI.</p>
+<p>Businesses must offer a simple way to request a person during at least their regular business hours. They must make a good-faith effort to connect the customer within 15 minutes or schedule contact within one business day. A public prosecutor can seek penalties of up to $5,000 for an initial violation and $10,000 for each later violation.</p>
+<p>The law has exemptions, including many hospital communications, and waives requirements during certain emergencies. Customers cannot sue directly under this chapter.</p>
+<p><strong>Illustrative:</strong> The toy town, callers, timers, disguised robot, and limited human capacity are invented for play. The law does not say that simple requests must go to AI. All three levels use the same task: send simple jobs to AI, and send callers who ask for a person or are stuck to a human. Level 2 adds callers stuck in AI loops. Level 3 adds a robot pretending to be a person.</p>
+<p>Tap a helper in the world or use the buttons. You can also drag the caller onto a helper. Keyboard: number keys match the buttons from left to right.</p>
+<p><a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1609">California Legislature: AB 1609</a></p>
+<p>Music and sound effects: CC0 NeuralLoot retro audio kit.</p>
+<button class="tool" id="closeNotes" type="button">Back to the game</button>
+</dialog>
+<script src="/assets/audio/nl-audio.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
